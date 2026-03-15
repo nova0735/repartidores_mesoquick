@@ -1,0 +1,33 @@
+services:
+  frontend-dev:
+    build:
+      context: .
+      target: development
+    container_name: mesoquick_courier_frontend_dev
+    user: "node"
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - node_modules_vol:/app/node_modules
+    environment:
+      - NODE_ENV=development
+      - CHOKIDAR_USEPOLLING=true
+      - VITE_API_GATEWAY_URL=${VITE_API_GATEWAY_URL}
+      - VITE_WS_URL=${VITE_WS_URL}
+    networks:
+      - mesoquick-internal
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:5173"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  node_modules_vol:
+    name: mesoquick_frontend_node_modules
+
+networks:
+  mesoquick-internal:
+    driver: bridge
+    name: mesoquick_net
